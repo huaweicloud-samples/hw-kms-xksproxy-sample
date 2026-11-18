@@ -17,7 +17,7 @@ xks-proxy/
 ├── pom.xml
 ├── src/main/java/com/huawei/kms/xksproxy/
 │   ├── XksProxyApplication.java   # Spring Boot 启动类
-│   ├── adapter/                   # 加密机适配 SPI 与 Sansec 示例实现
+│   ├── adapter/                   # 加密机适配 SPI
 │   ├── controller/                # 6 个 REST 接口
 │   ├── crypto/                    # 密钥导入的包装密钥服务
 │   ├── model/                     # 请求/响应 DTO
@@ -33,31 +33,17 @@ xks-proxy/
 
 ### 1. 加密机配置（必须）
 
-本工程以三未信安 SJJ1212 为例，通过 `SansecVendorAdapter` 访问加密机。相关配置分为两部分：
+XXXVendorAdapter 是你的加密机SPI实现类，它需要实现`XksVendorAdapter`。 xks-proxy通过 `XXXVendorAdapter` 访问加密机。相关配置分为两部分：
 
 **（1）加密机连接参数**（`application.properties`）：
 
-| 参数 | 必填 | 说明             |
-|------|------|----------------|
-| `xks-proxy.vendor.sansec.config-path` | 是 | HSM配置文件的路径     |
-| `xks-proxy.vendor.sansec.pin` | 是 | HSM 设备 PIN 码   |
-| `xks-proxy.vendor.sansec.keystore-pass` | 是 | Provider 密钥库口令 |
-| `xks-proxy.vendor.sansec.truststore-pass` | 是 | Provider 信任库口令 |
+| 参数                                     | 必填 | 说明             |
+|----------------------------------------|------|----------------|
+| `xks-proxy.vendor.xxx.config-path`     | 是 | HSM配置文件的路径     |
+| `xks-proxy.vendor.xxx.pin`             | 是 | HSM 设备 PIN 码   |
 
 
-**使用其他型号/厂商加密机时：**
-
-`SansecVendorAdapter` 只是参考实现。如果使用其他型号或厂商的加密机，需要自行定义配置参数key和value，并自行实现 `XksVendorAdapter` 接口：
-
-```java
-public interface XksVendorAdapter {
-    XksKeyMetadataResponse getKeyMetadata(String externalKeyId);
-    XksEncryptResponse encrypt(String externalKeyId, byte[] plaintext, byte[] aad, String cdivAlgorithm);
-    byte[] decrypt(String externalKeyId, byte[] ciphertext, byte[] iv, byte[] authTag, byte[] aad, byte[] metadata);
-    XksHealthResponse getHealthStatus();
-    XksImportResponse importKeyMaterials(byte[] keyMaterial, String keySpec);
-}
-```
+> **注意** 加密连接参数表仅仅是举例，你需要按照你的加密机要求，配置需要的参数， 保证XXXVendorAdapter能正常访问加密机
 
 实现时注意：
 
